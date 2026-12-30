@@ -283,7 +283,7 @@ function sellView(){
  var transfers=sales.filter(function(s){return today(s.ts)&&(s.pay==='trf'||s.pay==='transfer'||s.pay==='opay');});
  var tabs=[['sell','Sell'],['online','Online orders ('+open+')'],['bookings','Bookings (0)'],['transfers','Transfers to check ('+transfers.length+')'],['receipts','Receipts']];
  var head='<header class="s-head"><div class="s-top"><span class="bdg"><img src="/assets/mark.svg" alt=""></span>'+
- '<div><b>'+STANDS[stand]+' stand</b><small>Owner is selling</small></div><span class="sp"></span>'+
+ '<div><b>'+STANDS[stand]+' stand</b><small>DuDu is selling</small></div><span class="sp"></span>'+
  '<select class="standsw" id="standsw" aria-label="Stand">'+Object.keys(STANDS).map(function(k){return '<option value="'+k+'"'+(stand===k?' selected':'')+'>'+STANDS[k]+'</option>';}).join('')+'</select>'+
  '<button class="lock" data-a="backoffice">Back office</button><button class="lock" data-a="logout">Lock screen</button></div>'+
  '<div class="s-tabs pills" role="tablist">'+tabs.map(function(t){return '<button class="pill'+(stab===t[0]?' on':'')+'" role="tab" aria-selected="'+(stab===t[0])+'" data-a="stab" data-k="'+t[0]+'">'+t[1]+'</button>';}).join('')+
@@ -315,7 +315,7 @@ var NAV=[['TODAY','home','home','Home'],['TODAY','eod','eod','End-of-day sign-of
 ['REPORTS','checks','check','Checks and automation'],['REPORTS','flags','flag','Red flags'],['REPORTS','insights','ins','Insights'],
 ['PARTNERS','investor','dash','Investor page'],['PARTNERS','settings','eod','Settings']];
 function drawerHtml(){
- var s=stats(),h='<nav class="drawer'+(drawer?' show':'')+'" aria-label="Back office sections"><div class="who">Owner<small>Super admin</small></div>',g='';
+ var s=stats(),h='<nav class="drawer'+(drawer?' show':'')+'" aria-label="Back office sections"><div class="who">DuDu<small>Super admin</small></div>',g='';
  NAV.forEach(function(n){
   if(n[0]!==g){g=n[0];h+='<h5>'+g+'</h5>';}
   var badge=(n[1]==='eod'&&s.openOrders)?'<span class="nb">'+s.openOrders+'</span>':'';
@@ -328,7 +328,7 @@ function shell(inner,pg){
  var top='<header class="o-top"><button class="ham" data-a="drawer" aria-label="Open or collapse the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'+
  '<span class="logo"><img src="/assets/logo.svg" alt="Du_duu Foods"></span><span class="sp"></span>'+
  '<a class="btnL" href="/" style="text-decoration:none;padding:8px 14px;font-size:13.5px">View website</a>'+
- '<span class="me"><i>O</i>Owner</span></header>';
+ '<span class="me"><i>D</i>DuDu</span></header>';
  return '<div class="o-shell'+(col?' col':'')+'">'+drawerHtml()+'<div>'+top+'<main class="o-main'+(pg?' pg':'')+'">'+inner+'</main></div></div>'+
  (drawer?'<div class="sheetbg show" data-a="drawer"></div>':'');
 }
@@ -338,8 +338,8 @@ function monthName(){return new Date().toLocaleDateString('en-GB',{month:'long'}
 function homeView(){
  var s=stats(),profit=s.monthSales-s.monthExp;
  var transfers=sales.filter(function(x){return today(x.ts)&&(x.pay==='trf'||x.pay==='transfer'||x.pay==='opay');}).length;
- var hi='<div class="o-hi"><div><p class="eye">'+dateLine()+'</p><h1 class="h1" style="margin-top:8px">'+greeting()+', <span class="it">Owner.</span></h1></div>'+
- '<div class="pgr"><div class="rseg" role="group" aria-label="See this page as"><span>See as</span><button class="on">Owner</button><button data-a="nav" data-k="investor">Investor</button></div>'+
+ var hi='<div class="o-hi"><div><p class="eye">'+dateLine()+'</p><h1 class="h1" style="margin-top:8px">'+greeting()+', <span class="it">DuDu.</span></h1></div>'+
+ '<div class="pgr"><div class="rseg" role="group" aria-label="See this page as"><span>See as</span><button class="on">DuDu</button><button data-a="nav" data-k="investor">Investor</button></div>'+
  '<p>Recorded on this device, '+monthName()+' so far.</p></div></div>';
  var hero='<section class="o-hero wnb"><span>Profit so far in '+monthName()+'</span><b class="big">'+N(profit)+'</b>'+
  '<p><b>'+N(s.monthSales)+'</b> recorded sales, <b>'+N(s.monthExp)+'</b> recorded spending this month.</p></section>';
@@ -380,7 +380,7 @@ function homeView(){
 }
 function pgHead(t,sub){
  return '<div class="pgh"><div><p class="eye">'+dateLine()+'</p><h1 class="h1">'+t+'</h1>'+(sub?'<p class="sub3">'+sub+'</p>':'')+'</div>'+
- '<div class="rseg" role="group" aria-label="See this page as"><span>See as</span><button class="on">Owner</button><button data-a="nav" data-k="investor">Investor</button></div></div>';
+ '<div class="rseg" role="group" aria-label="See this page as"><span>See as</span><button class="on">DuDu</button><button data-a="nav" data-k="investor">Investor</button></div></div>';
 }
 function emptyCard(title,msg){return '<section class="card"><h3>'+title+'</h3><div class="empty">'+msg+'</div></section>';}
 function pageView(){
