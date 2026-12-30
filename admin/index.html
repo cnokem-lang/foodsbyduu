@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Du_duu Foods — Admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--cr:#FFF8ED;--ln:#EADCCB;--wn:#3D0B0F;--ink:#2B0B0C;--mut:#6B5752;--or:#F28A2E;--ok:#1F7A4D;--bad:#C62828;--crim:#C8102E;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cr);color:var(--ink)}
+button{font:inherit;cursor:pointer}input,select{font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:#fff;width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(61,11,15,.10);text-align:center}
+.login img{width:150px}.login h1{font-size:22px;margin:14px 0 4px}.login p{color:var(--mut);font-size:14px}
+.btn{background:var(--wn);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.btn.or{background:var(--or);color:#2A0709}.btn.ghost{background:#fff;color:var(--wn);border:1px solid var(--ln)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}.err{color:var(--bad);font-size:14px;min-height:20px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header.top img{width:120px}
+header.top h1{font-size:20px;margin:0}.sp{flex:1}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav.tabs button{background:#fff;border:1px solid var(--ln);border-radius:999px;padding:9px 16px;font-weight:600}
+nav.tabs button.on{background:var(--wn);color:#fff;border-color:var(--wn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.stat .l{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:28px;font-weight:800;margin-top:6px}.stat .s{color:var(--mut);font-size:13px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-top:14px}
+.card h2{margin:0 0 12px;font-size:17px}.empty{color:var(--mut);padding:18px 4px;text-align:center}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.row:last-child{border-bottom:0}.row .nm{font-weight:600}.row .sub{color:var(--mut);font-size:13px;display:block;font-weight:400}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F3E7D3}
+.pill.new{background:#FFE3C2}.pill.preparing{background:#FFF3B0}.pill.ready{background:#CDEEDD}.pill.done{background:#E4E4E4;color:var(--mut)}
+select.st{width:auto;padding:7px 9px}
+.sellgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sellgrid button{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;text-align:left}
+.sellgrid button b{display:block}.sellgrid button span{color:var(--mut);font-size:13px}
+.sellgrid button .q{float:right;background:var(--crim);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+form.inline{display:grid;grid-template-columns:2fr 1fr auto;gap:10px}@media(max-width:640px){form.inline{grid-template-columns:1fr}}
+.note{color:var(--mut);font-size:13px;line-height:1.5}
+.tog{width:auto}.price{width:110px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--wn);color:#fff;padding:12px 20px;border-radius:999px;transition:.25s;z-index:9}
+.toast.show{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+/* Owner admin. Data lives in this browser (localStorage) until a database is connected. */
+var HASH='7ed454af886e3d90ebacae647cb6681b120b8feab63ceba210702f601187270f';
+var MENU=[['be','Bread, eggs, sausages and cheese','Best seller',3000],['pa','Stir-fry pasta + chicken','Best seller',3500],['no','Stir-fry noodles + chicken','Best seller',4000],['rc','Native rice + chicken','Best seller',3800],['pc','Spicy penne pasta + chicken','Best seller',4500],['sc','Chicken shawarma','Shawarma',3000],['sb','Beef shawarma','Shawarma',2800],['sx','Chicken and beef shawarma','Shawarma',3500],['rn','Native rice','Signature meals',3800],['pn','Spicy penne pasta','Signature meals',4500],['nf','Nigerian fried rice','Signature meals',3800],['fw','French fries + wings','Fries + wings combo',4000],['yw','Yam fries + wings','Fries + wings combo',4000],['pw','Potato wedges + wings','Fries + wings combo',4000]];
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var overrides=load('duduu-menu-overrides',{});
+function menu(){return MENU.map(function(r){var o=overrides[r[0]]||{};return{id:r[0],n:r[1],c:r[2],p:o.p||r[3],off:!!o.off};});}
+var orders=load('duduu-orders',[]),sales=load('duduu-sales',[]),expenses=load('duduu-expenses',[]),staff=load('duduu-staff',[]);
+var tab='overview',cart={},pay='cash';
+function N(v){return '₦'+Math.round(v).toLocaleString('en-US');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function today(ts){var d=new Date(ts),t=new Date();return d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth()&&d.getDate()===t.getDate();}
+function when(ts){return new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}
+var tt;function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('show');},2600);}
+function authed(){try{return sessionStorage.getItem('duduu-admin')==='1';}catch(e){return false;}}
+async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
+function itemsText(items){return items.map(function(i){return i.q+' × '+i.n;}).join(', ');}
+function stats(){
+ var so=sales.filter(function(s){return today(s.ts);}),oo=orders.filter(function(o){return today(o.ts);});
+ var exp=expenses.filter(function(e){return today(e.ts);}).reduce(function(a,e){return a+e.amount;},0);
+ return{salesToday:so.reduce(function(a,s){return a+s.total;},0),salesCount:so.length,
+  ordersToday:oo.length,openOrders:orders.filter(function(o){return o.status!=='done';}).length,
+  orderValue:oo.reduce(function(a,o){return a+o.total;},0),expToday:exp,
+  allSales:sales.reduce(function(a,s){return a+s.total;},0)};
+}
+function overview(){var s=stats();
+ return '<div class="grid">'+
+ '<div class="stat"><div class="l">Sales today</div><div class="v">'+N(s.salesToday)+'</div><div class="s">'+s.salesCount+' recorded sale(s)</div></div>'+
+ '<div class="stat"><div class="l">Orders today</div><div class="v">'+s.ordersToday+'</div><div class="s">'+N(s.orderValue)+' in orders · '+s.openOrders+' still open</div></div>'+
+ '<div class="stat"><div class="l">Expenses today</div><div class="v">'+N(s.expToday)+'</div><div class="s">Net today: '+N(s.salesToday-s.expToday)+'</div></div>'+
+ '<div class="stat"><div class="l">All recorded sales</div><div class="v">'+N(s.allSales)+'</div><div class="s">On this device</div></div></div>'+
+ '<div class="card"><h2>Latest orders</h2>'+(orders.length?orders.slice(0,5).map(orderRow).join(''):'<div class="empty">No orders yet. Orders sent from this device appear here.</div>')+'</div>'+
+ '<p class="note" style="margin-top:14px">This dashboard stores its records in this browser on this device. Use the same phone/browser for the shop, and connect a database later to sync across devices and capture every customer order automatically.</p>';
+}
+function orderRow(o){
+ return '<div class="row"><span class="nm">'+esc(itemsText(o.items))+'<span class="sub">'+when(o.ts)+' · '+(o.how==='delivery'?'Delivery'+(o.addr?' to '+esc(o.addr):''):'Pickup: '+esc(o.stand||''))+(o.name?' · '+esc(o.name):'')+(o.phone?' · '+esc(o.phone):'')+'</span></span><span class="sp"></span><b>'+N(o.total)+'</b>'+
+ '<span class="pill '+o.status+'">'+o.status+'</span>'+
+ '<select class="st" data-status="'+o.id+'" aria-label="Order status">'+['new','preparing','ready','done'].map(function(s){return '<option'+(o.status===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div>';
+}
+function ordersView(){return '<div class="card"><h2>Orders</h2>'+(orders.length?orders.map(orderRow).join(''):'<div class="empty">No orders yet.</div>')+'</div>';}
+function sellView(){var m=menu().filter(function(i){return !i.off;});
+ var total=0,count=0;m.forEach(function(i){var q=cart[i.id]||0;total+=q*i.p;count+=q;});
+ return '<div class="card"><h2>Selling screen — tap to add</h2><div class="sellgrid">'+
+ m.map(function(i){var q=cart[i.id]||0;return '<button data-sell="'+i.id+'">'+(q?'<span class="q">'+q+'</span>':'')+'<b>'+esc(i.n)+'</b><span>'+N(i.p)+'</span></button>';}).join('')+
+ '</div><div class="row" style="margin-top:10px"><b>Total: '+N(total)+'</b><span class="sub">'+count+' item(s)</span><span class="sp"></span>'+
+ '<select class="st" id="pay">'+['cash','transfer','card'].map(function(p){return '<option'+(pay===p?' selected':'')+'>'+p+'</option>';}).join('')+'</select>'+
+ '<button class="btn ghost sm" data-a="clearcart">Clear</button><button class="btn or" data-a="recordsale">Record sale</button></div></div>'+
+ '<div class="card"><h2>Today’s sales</h2>'+(sales.filter(function(s){return today(s.ts);}).length?sales.filter(function(s){return today(s.ts);}).map(function(s){return '<div class="row"><span class="nm">'+esc(itemsText(s.items))+'<span class="sub">'+when(s.ts)+' · '+esc(s.pay)+'</span></span><span class="sp"></span><b>'+N(s.total)+'</b></div>';}).join(''):'<div class="empty">No sales recorded today yet.</div>')+'</div>';
+}
+function menuView(){return '<div class="card"><h2>Menu — prices & availability</h2><p class="note">Changes save on this device and show on the website in this browser.</p>'+
+ menu().map(function(i){return '<div class="row"><span class="nm">'+esc(i.n)+'<span class="sub">'+esc(i.c)+(i.off?' · hidden from menu':'')+'</span></span><span class="sp"></span>'+
+ '<input class="price" type="number" min="0" step="50" value="'+i.p+'" data-price="'+i.id+'" aria-label="Price for '+esc(i.n)+'">'+
+ '<button class="btn ghost sm" data-toggle="'+i.id+'">'+(i.off?'Make available':'Mark sold out')+'</button></div>';}).join('')+'</div>';}
+function moneyView(){var total=expenses.reduce(function(a,e){return a+e.amount;},0);
+ return '<div class="card"><h2>Expenses</h2><form class="inline" id="expform"><input id="exp_label" placeholder="What was it for? e.g. Chicken, gas, packaging" required><input id="exp_amt" type="number" min="1" placeholder="Amount ₦" required><button class="btn">Add expense</button></form>'+
+ (expenses.length?expenses.map(function(e){return '<div class="row"><span class="nm">'+esc(e.label)+'<span class="sub">'+when(e.ts)+'</span></span><span class="sp"></span><b>'+N(e.amount)+'</b><button class="btn ghost sm" data-delexp="'+e.id+'">Delete</button></div>';}).join('')+'<div class="row"><b>All expenses</b><span class="sp"></span><b>'+N(total)+'</b></div>':'<div class="empty">No expenses recorded yet.</div>')+'</div>';}
+function staffView(){return '<div class="card"><h2>Staff</h2><form class="inline" id="staffform"><input id="st_name" placeholder="Name" required><input id="st_role" placeholder="Role / phone"><button class="btn">Add staff</button></form>'+
+ (staff.length?staff.map(function(s){return '<div class="row"><span class="nm">'+esc(s.name)+'<span class="sub">'+esc(s.role||'')+'</span></span><span class="sp"></span><button class="btn ghost sm" data-delstaff="'+s.id+'">Remove</button></div>';}).join(''):'<div class="empty">No staff added yet.</div>')+'</div>';}
+function draw(){
+ var app=document.getElementById('app');
+ if(!authed()){
+  app.innerHTML='<div class="login"><img src="/assets/logo.svg" alt="Du_duu Foods"><h1>Owner login</h1><p>Enter the admin password to open the dashboard.</p>'+
+  '<form id="loginform"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" required><div class="err" id="err"></div>'+
+  '<button class="btn or" style="width:100%">Open dashboard</button></form></div>';
+  document.getElementById('loginform').addEventListener('submit',async function(e){e.preventDefault();
+   var ok=(await sha(document.getElementById('pw').value))===HASH;
+   if(ok){try{sessionStorage.setItem('duduu-admin','1');}catch(x){}draw();}
+   else document.getElementById('err').textContent='Wrong password. Try again.';});
+  return;
+ }
+ var tabs=[['overview','Overview'],['orders','Orders'],['sell','Sell'],['menu','Menu'],['money','Expenses'],['staff','Staff']];
+ var body=tab==='orders'?ordersView():tab==='sell'?sellView():tab==='menu'?menuView():tab==='money'?moneyView():tab==='staff'?staffView():overview();
+ app.innerHTML='<div class="wrap"><header class="top"><img src="/assets/logo.svg" alt="Du_duu Foods"><div><h1>Admin dashboard</h1><span class="note">Asherifa Estate · OAU Students Union</span></div><span class="sp"></span><a class="btn ghost sm" href="/" style="text-decoration:none">View website</a><button class="btn ghost sm" data-a="logout">Log out</button></header>'+
+ '<nav class="tabs">'+tabs.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</nav>'+body+'</div>';
+ var ef=document.getElementById('expform');if(ef)ef.addEventListener('submit',function(e){e.preventDefault();
+  expenses.unshift({id:Date.now(),ts:Date.now(),label:document.getElementById('exp_label').value.trim(),amount:+document.getElementById('exp_amt').value});
+  store('duduu-expenses',expenses);draw();toast('Expense saved.');});
+ var sf=document.getElementById('staffform');if(sf)sf.addEventListener('submit',function(e){e.preventDefault();
+  staff.unshift({id:Date.now(),name:document.getElementById('st_name').value.trim(),role:document.getElementById('st_role').value.trim()});
+  store('duduu-staff',staff);draw();toast('Staff saved.');});
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('[data-tab],[data-a],[data-sell],[data-toggle],[data-delexp],[data-delstaff]');if(!b)return;
+ if(b.hasAttribute('data-tab')){tab=b.getAttribute('data-tab');draw();return;}
+ if(b.hasAttribute('data-sell')){var id=b.getAttribute('data-sell');cart[id]=(cart[id]||0)+1;draw();return;}
+ if(b.hasAttribute('data-toggle')){var tid=b.getAttribute('data-toggle');overrides[tid]=overrides[tid]||{};overrides[tid].off=!overrides[tid].off;store('duduu-menu-overrides',overrides);draw();toast('Menu updated.');return;}
+ if(b.hasAttribute('data-delexp')){expenses=expenses.filter(function(e){return String(e.id)!==b.getAttribute('data-delexp');});store('duduu-expenses',expenses);draw();return;}
+ if(b.hasAttribute('data-delstaff')){staff=staff.filter(function(s){return String(s.id)!==b.getAttribute('data-delstaff');});store('duduu-staff',staff);draw();return;}
+ var a=b.getAttribute('data-a');
+ if(a==='logout'){try{sessionStorage.removeItem('duduu-admin');}catch(e){}draw();}
+ else if(a==='clearcart'){cart={};draw();}
+ else if(a==='recordsale'){
+  var items=[],total=0;menu().forEach(function(i){var q=cart[i.id]||0;if(q){items.push({n:i.n,q:q,p:i.p});total+=q*i.p;}});
+  if(!items.length){toast('Tap items first.');return;}
+  var p=document.getElementById('pay');pay=p?p.value:'cash';
+  sales.unshift({id:Date.now(),ts:Date.now(),items:items,total:total,pay:pay});
+  store('duduu-sales',sales);cart={};draw();toast('Sale recorded: '+N(total));}
+});
+document.addEventListener('change',function(ev){
+ var s=ev.target.closest('[data-status],[data-price]');if(!s)return;
+ if(s.hasAttribute('data-status')){orders.forEach(function(o){if(String(o.id)===s.getAttribute('data-status'))o.status=s.value;});store('duduu-orders',orders);draw();toast('Order updated.');}
+ if(s.hasAttribute('data-price')){var id=s.getAttribute('data-price'),v=+s.value;if(v>0){overrides[id]=overrides[id]||{};overrides[id].p=v;store('duduu-menu-overrides',overrides);toast('Price saved.');}}
+});
+draw();
+})();
+</script>
+</body>
+</html>

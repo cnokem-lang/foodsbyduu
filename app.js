@@ -21,6 +21,13 @@ var MENU = [
   ['pw','Potato wedges + wings','Fries + wings combo',4000]
 ];
 var M = {}; MENU.forEach(function (r) { M[r[0]] = { id: r[0], n: r[1], c: r[2], p: r[3] }; });
+/* Owner edits from /admin (same device/browser): price + sold-out overrides. */
+try {
+  var ov = JSON.parse(localStorage.getItem('duduu-menu-overrides') || '{}');
+  Object.keys(ov).forEach(function (id) {
+    if (M[id]) { if (ov[id].p > 0) M[id].p = ov[id].p; M[id].off = !!ov[id].off; }
+  });
+} catch (e) {}
 var GROUPS = [['Best seller','Best sellers'],['Shawarma','Shawarma'],['Signature meals','Signature meals'],['Fries + wings combo','Fries + wings']];
 var STANDS = {
   s1: { n: 'Asherifa Estate', addr: 'Opposite Dynamic Christian Assembly, Asherifa Estate, Ile-Ife' },
@@ -53,7 +60,7 @@ function toast(t) {
   clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('show'); }, 2600);
 }
 function rows() {
-  return MENU.filter(function (r) { return r[2] === S.cat; }).map(function (r) {
+  return MENU.filter(function (r) { return r[2] === S.cat && !M[r[0]].off; }).map(function (r) {
     var i = M[r[0]], q = S.bk[i.id] || 0;
     return '<div class="w-row"><span class="nm">' + i.n + '</span><span class="dl"></span>' +
       '<span class="w-pr">' + N(i.p) + '</span>' +
@@ -153,7 +160,7 @@ function bulkSheet() {
 function cardSheet(k) {
   var c = CARDS[k];
   return '<h3>' + c.h + '</h3><p style="color:var(--mut);font-size:14px;margin-bottom:6px">Pick the dish to add.</p>' +
-    c.ids.map(function (id) {
+    c.ids.filter(function (id) { return !M[id].off; }).map(function (id) {
       var i = M[id], q = S.bk[id] || 0;
       return '<div class="lrow"><span class="nm">' + i.n + '<span class="sub">' + i.c + '</span></span>' +
         '<span class="w-pr" style="color:var(--wn)">' + N(i.p) + '</span>' +
@@ -293,7 +300,17 @@ document.addEventListener('click', function (ev) {
   else if (a === 'how') { readForm(); S.how = b.getAttribute('data-k'); draw(1); }
   else if (a === 'when') { readForm(); S.when = b.getAttribute('data-k'); draw(1); }
   else if (a === 'shut') { readForm(); S.sheet = null; draw(1); }
-  else if (a === 'sendorder') { readForm(); b.href = wa(orderText()); }
+  else if (a === 'sendorder') {
+    readForm(); b.href = wa(orderText());
+    try {
+      var ords = JSON.parse(localStorage.getItem('duduu-orders') || '[]');
+      ords.unshift({ id: Date.now(), ts: Date.now(), status: 'new', how: S.how,
+        stand: STANDS[S.stand].n, addr: S.addr, name: S.name, phone: S.phone,
+        items: lines(S.bk).map(function (l) { return { n: M[l[0]].n, q: l[1], p: M[l[0]].p }; }),
+        total: tot(S.bk) });
+      localStorage.setItem('duduu-orders', JSON.stringify(ords.slice(0, 200)));
+    } catch (e) {}
+  }
   else if (a === 'go') {
     var t = document.getElementById('w-' + b.getAttribute('data-k'));
     if (t) t.scrollIntoView({ behavior: 'smooth' });
