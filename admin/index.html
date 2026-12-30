@@ -12,7 +12,7 @@
 button{font:inherit;cursor:pointer}input,select{font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:#fff;width:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 90px}
 .login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(61,11,15,.10);text-align:center}
-.login img{width:150px}.login h1{font-size:22px;margin:14px 0 4px}.login p{color:var(--mut);font-size:14px}
+.login img{width:150px}.login input{margin:6px 0;text-align:left}.login h1{font-size:22px;margin:14px 0 4px}.login p{color:var(--mut);font-size:14px}
 .btn{background:var(--wn);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
 .btn.or{background:var(--or);color:#2A0709}.btn.ghost{background:#fff;color:var(--wn);border:1px solid var(--ln)}
 .btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}.err{color:var(--bad);font-size:14px;min-height:20px}
@@ -50,7 +50,8 @@ form.inline{display:grid;grid-template-columns:2fr 1fr auto;gap:10px}@media(max-
 (function(){
 'use strict';
 /* Owner admin. Data lives in this browser (localStorage) until a database is connected. */
-var HASH='7ed454af886e3d90ebacae647cb6681b120b8feab63ceba210702f601187270f';
+var PWKEY='duduu-admin-pw-hash';
+function pwHash(){var v=load(PWKEY,null);return (typeof v==='string'&&/^[0-9a-f]{64}$/.test(v))?v:null;}
 var MENU=[['be','Bread, eggs, sausages and cheese','Best seller',3000],['pa','Stir-fry pasta + chicken','Best seller',3500],['no','Stir-fry noodles + chicken','Best seller',4000],['rc','Native rice + chicken','Best seller',3800],['pc','Spicy penne pasta + chicken','Best seller',4500],['sc','Chicken shawarma','Shawarma',3000],['sb','Beef shawarma','Shawarma',2800],['sx','Chicken and beef shawarma','Shawarma',3500],['rn','Native rice','Signature meals',3800],['pn','Spicy penne pasta','Signature meals',4500],['nf','Nigerian fried rice','Signature meals',3800],['fw','French fries + wings','Fries + wings combo',4000],['yw','Yam fries + wings','Fries + wings combo',4000],['pw','Potato wedges + wings','Fries + wings combo',4000]];
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -63,7 +64,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function today(ts){var d=new Date(ts),t=new Date();return d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth()&&d.getDate()===t.getDate();}
 function when(ts){return new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}
 var tt;function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('show');},2600);}
-function authed(){try{return sessionStorage.getItem('duduu-admin')==='1';}catch(e){return false;}}
+function authed(){try{return !!pwHash()&&sessionStorage.getItem('duduu-admin')==='1';}catch(e){return false;}}
 async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
 function itemsText(items){return items.map(function(i){return i.q+' × '+i.n;}).join(', ');}
 function stats(){
@@ -107,20 +108,39 @@ function moneyView(){var total=expenses.reduce(function(a,e){return a+e.amount;}
  (expenses.length?expenses.map(function(e){return '<div class="row"><span class="nm">'+esc(e.label)+'<span class="sub">'+when(e.ts)+'</span></span><span class="sp"></span><b>'+N(e.amount)+'</b><button class="btn ghost sm" data-delexp="'+e.id+'">Delete</button></div>';}).join('')+'<div class="row"><b>All expenses</b><span class="sp"></span><b>'+N(total)+'</b></div>':'<div class="empty">No expenses recorded yet.</div>')+'</div>';}
 function staffView(){return '<div class="card"><h2>Staff</h2><form class="inline" id="staffform"><input id="st_name" placeholder="Name" required><input id="st_role" placeholder="Role / phone"><button class="btn">Add staff</button></form>'+
  (staff.length?staff.map(function(s){return '<div class="row"><span class="nm">'+esc(s.name)+'<span class="sub">'+esc(s.role||'')+'</span></span><span class="sp"></span><button class="btn ghost sm" data-delstaff="'+s.id+'">Remove</button></div>';}).join(''):'<div class="empty">No staff added yet.</div>')+'</div>';}
+function settingsView(){return '<div class="card"><h2>Change owner password</h2><p class="note">The password is stored only as a hash in this browser on this device. Changing it here changes it for this device.</p>'+
+ '<form id="pwform"><input type="password" id="pw_cur" placeholder="Current password" autocomplete="current-password" required style="margin:6px 0">'+
+ '<input type="password" id="pw_new" placeholder="New password (at least 8 characters)" autocomplete="new-password" minlength="8" required style="margin:6px 0">'+
+ '<input type="password" id="pw_new2" placeholder="Confirm new password" autocomplete="new-password" minlength="8" required style="margin:6px 0">'+
+ '<div class="err" id="pwerr"></div><button class="btn or">Change password</button></form></div>';}
 function draw(){
  var app=document.getElementById('app');
  if(!authed()){
+  if(!pwHash()){
+   app.innerHTML='<div class="login"><img src="/assets/logo.svg" alt="Du_duu Foods"><h1>Set owner password</h1><p>First time here: choose the password for this admin dashboard. It is stored only as a hash in this browser on this device, so set it up on the shop phone/browser you will use.</p>'+
+   '<form id="setupform"><input type="password" id="pw1" placeholder="New password (at least 8 characters)" autocomplete="new-password" minlength="8" required>'+
+   '<input type="password" id="pw2" placeholder="Confirm password" autocomplete="new-password" minlength="8" required><div class="err" id="err"></div>'+
+   '<button class="btn or" style="width:100%">Set password</button></form></div>';
+   document.getElementById('setupform').addEventListener('submit',async function(e){e.preventDefault();
+    var a=document.getElementById('pw1').value,b=document.getElementById('pw2').value,err=document.getElementById('err');
+    if(a.length<8){err.textContent='Password must be at least 8 characters.';return;}
+    if(a!==b){err.textContent='Passwords do not match. Try again.';return;}
+    store(PWKEY,await sha(a));
+    if(!pwHash()){err.textContent='Could not save the password in this browser. Check browser storage settings and try again.';return;}
+    draw();toast('Password set. Now log in with it.');});
+   return;
+  }
   app.innerHTML='<div class="login"><img src="/assets/logo.svg" alt="Du_duu Foods"><h1>Owner login</h1><p>Enter the admin password to open the dashboard.</p>'+
   '<form id="loginform"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" required><div class="err" id="err"></div>'+
   '<button class="btn or" style="width:100%">Open dashboard</button></form></div>';
   document.getElementById('loginform').addEventListener('submit',async function(e){e.preventDefault();
-   var ok=(await sha(document.getElementById('pw').value))===HASH;
+   var ok=(await sha(document.getElementById('pw').value))===pwHash();
    if(ok){try{sessionStorage.setItem('duduu-admin','1');}catch(x){}draw();}
    else document.getElementById('err').textContent='Wrong password. Try again.';});
   return;
  }
- var tabs=[['overview','Overview'],['orders','Orders'],['sell','Sell'],['menu','Menu'],['money','Expenses'],['staff','Staff']];
- var body=tab==='orders'?ordersView():tab==='sell'?sellView():tab==='menu'?menuView():tab==='money'?moneyView():tab==='staff'?staffView():overview();
+ var tabs=[['overview','Overview'],['orders','Orders'],['sell','Sell'],['menu','Menu'],['money','Expenses'],['staff','Staff'],['settings','Settings']];
+ var body=tab==='orders'?ordersView():tab==='sell'?sellView():tab==='menu'?menuView():tab==='money'?moneyView():tab==='staff'?staffView():tab==='settings'?settingsView():overview();
  app.innerHTML='<div class="wrap"><header class="top"><img src="/assets/logo.svg" alt="Du_duu Foods"><div><h1>Admin dashboard</h1><span class="note">Asherifa Estate · OAU Students Union</span></div><span class="sp"></span><a class="btn ghost sm" href="/" style="text-decoration:none">View website</a><button class="btn ghost sm" data-a="logout">Log out</button></header>'+
  '<nav class="tabs">'+tabs.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</nav>'+body+'</div>';
  var ef=document.getElementById('expform');if(ef)ef.addEventListener('submit',function(e){e.preventDefault();
@@ -129,6 +149,12 @@ function draw(){
  var sf=document.getElementById('staffform');if(sf)sf.addEventListener('submit',function(e){e.preventDefault();
   staff.unshift({id:Date.now(),name:document.getElementById('st_name').value.trim(),role:document.getElementById('st_role').value.trim()});
   store('duduu-staff',staff);draw();toast('Staff saved.');});
+ var pf=document.getElementById('pwform');if(pf)pf.addEventListener('submit',async function(e){e.preventDefault();
+  var cur=document.getElementById('pw_cur').value,nw=document.getElementById('pw_new').value,nw2=document.getElementById('pw_new2').value,err=document.getElementById('pwerr');
+  if((await sha(cur))!==pwHash()){err.textContent='Current password is wrong.';return;}
+  if(nw.length<8){err.textContent='New password must be at least 8 characters.';return;}
+  if(nw!==nw2){err.textContent='New passwords do not match.';return;}
+  store(PWKEY,await sha(nw));draw();toast('Password changed.');});
 }
 document.addEventListener('click',function(ev){
  var b=ev.target.closest('[data-tab],[data-a],[data-sell],[data-toggle],[data-delexp],[data-delstaff]');if(!b)return;
