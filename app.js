@@ -59,14 +59,19 @@ function toast(t) {
   e.textContent = t; e.classList.add('show');
   clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('show'); }, 2600);
 }
+var PIC = { pa: 'pasta', no: 'pasta', pc: 'pasta', pn: 'pasta', rc: 'rice', rn: 'rice',
+  nf: 'friedrice', sc: 'shawarma', sb: 'shawarma', sx: 'shawarma',
+  fw: 'wings', yw: 'wings', pw: 'wings' };
 function rows() {
-  return MENU.filter(function (r) { return r[2] === S.cat && !M[r[0]].off; }).map(function (r) {
-    var i = M[r[0]], q = S.bk[i.id] || 0;
-    return '<div class="w-row"><span class="nm">' + i.n + '</span><span class="dl"></span>' +
-      '<span class="w-pr">' + N(i.p) + '</span>' +
-      '<button class="add' + (q ? ' has' : '') + '" data-a="badd" data-id="' + i.id +
-      '" aria-label="Add ' + esc(i.n) + ' to your basket">' + (q || '+') + '</button></div>';
-  }).join('');
+  return '<div class="w-grid">' + MENU.filter(function (r) { return r[2] === S.cat && !M[r[0]].off; }).map(function (r) {
+    var i = M[r[0]], q = S.bk[i.id] || 0, k = PIC[i.id];
+    var pic = k ? '<span class="pic" style="background-image:url(/assets/' + k + '.svg)" role="img" aria-label=""></span>'
+      : '<span class="pic nopic" role="img" aria-label="Photo to come"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg></span>';
+    return '<button class="w-tile' + (q ? ' in' : '') + '" data-a="badd" data-id="' + i.id +
+      '" aria-label="Add ' + esc(i.n) + ', ' + N(i.p) + ', to your basket">' + pic +
+      '<span class="tx"><b>' + esc(i.n) + '</b><span class="money">' + N(i.p) + '</span></span>' +
+      (q ? '<span class="q">' + q + '</span>' : '') + '</button>';
+  }).join('') + '</div>';
 }
 function bkLines() {
   return lines(S.bk).map(function (l) {
