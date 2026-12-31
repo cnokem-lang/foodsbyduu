@@ -239,3 +239,5 @@ a.w-cta,a.w-out,a.w-wbtn,a.w-bar .wa{display:inline-flex;align-items:center;just
 .w-card p{font-size:13.5px}
 .w-card .row{flex-direction:column;align-items:flex-start;gap:10px}
 }
+
+a.w-out,a.w-out:visited{color:var(--dk)}
